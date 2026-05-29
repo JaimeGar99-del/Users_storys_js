@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semana 2 - Jaime García</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <span>&lt;/&gt;</span> Riwi JS - Jaime García
+            </div>
+            <nav class="nav-links">
+                <a href="../semana_1/index.html" class="nav-link">Semana 1</a>
+                <a href="#" class="nav-link active">Semana 2</a>
+                <a href="../semana_3/manipulacion_dom.html" class="nav-link">Semana 3</a>
+                <a href="../semana_4/index.html" class="nav-link">Semana 4</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Panel de Estructuras (Izquierda) -->
+        <div class="panel">
+            <!-- Inventario de Objetos -->
+            <section class="card">
+                <div class="card-title">
+                    Productos (Objetos)
+                    <span class="badge badge-object">Objetos</span>
+                </div>
+                <div class="product-grid" id="products-container">
+                    <!-- Rellenado dinámicamente -->
+                </div>
+            </section>
+
+            <!-- Map de Categorías -->
+            <section class="card">
+                <div class="card-title">
+                    Asociación Categoría ➔ Producto (Map)
+                    <span class="badge badge-map">Map</span>
+                </div>
+                <table class="map-table">
+                    <thead>
+                        <tr>
+                            <th>Categoría (Clave)</th>
+                            <th>Producto (Valor)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="map-container">
+                        <!-- Rellenado dinámicamente -->
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <!-- Panel de Consola Simulada (Derecha) -->
+        <div class="terminal-panel">
+            <div class="terminal-header">
+                <div class="terminal-controls">
+                    <div class="terminal-dot dot-red"></div>
+                    <div class="terminal-dot dot-yellow"></div>
+                    <div class="terminal-dot dot-green"></div>
+                </div>
+                <div class="terminal-title">Consola de Salida de gestion_datos.js</div>
+                <div></div>
+            </div>
+            <div class="terminal-body" id="terminal-output">
+                <!-- Los logs de consola se mostrarán aquí -->
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Desarrollado en Módulo JavaScript - Jaime García - Riwi 2026.
+    </footer>
+
+    <script>
+        // --- INTERCEPTOR DE CONSOLA PARA MOSTRAR OUTPUT EN TERMINAL SIMULADA ---
+        const terminalOutput = document.getElementById("terminal-output");
+
+        function logToTerminal(message, type = "info") {
+            const line = document.createElement("div");
+            
+            if (typeof message === "string" && message.includes("---")) {
+                line.className = "terminal-line header-tag";
+            } else {
+                line.className = `terminal-line ${type}`;
+            }
+
+            if (typeof message === "object") {
+                if (message instanceof Set) {
+                    line.innerText = `Set(${message.size}) { ${Array.from(message).join(', ')} }`;
+                } else if (message instanceof Map) {
+                    const obj = {};
+                    message.forEach((v, k) => { obj[k] = v; });
+                    line.innerText = `Map(${message.size}) ` + JSON.stringify(obj, null, 2);
+                } else {
+                    line.innerText = JSON.stringify(message, null, 2);
+                }
+            } else {
+                line.innerText = message;
+            }
+            
+            terminalOutput.appendChild(line);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        // Guardar logs originales
+        const origLog = console.log;
+        const origError = console.error;
+
+        console.log = function(...args) {
+            origLog.apply(console, args);
+            const msg = args.map(arg => {
+                if (arg instanceof Set || arg instanceof Map) return arg;
+                return typeof arg === 'object' ? arg : arg;
+            });
+            
+            if (msg.length === 1) {
+                logToTerminal(msg[0], "info");
+            } else {
+                logToTerminal(msg.map(m => typeof m === 'object' ? JSON.stringify(m) : m).join(' '), "info");
+            }
+        };
+
+        console.error = function(...args) {
+            origError.apply(console, args);
+            const msg = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : arg).join(' ');
+            logToTerminal(msg, "error");
+        };
+    </script>
+
+    <!-- Cargamos el script principal -->
+    <script src="gestion_datos.js"></script>
+
+    <script>
+        // Rellenamos los productos en la UI leyendo los objetos del script de JS
+        const productsContainer = document.getElementById("products-container");
+        const listadoProductos = [producto1, producto2, producto3];
+        
+        listadoProductos.forEach(prod => {
+            const item = document.createElement("div");
+            item.className = "product-item";
+            item.innerHTML = `
+                <div class="product-name">${prod.nombre}</div>
+                <div class="product-id">${prod.id}</div>
+                <div class="product-price">$${prod.precio.toFixed(2)}</div>
+            `;
+            productsContainer.appendChild(item);
+        });
+
+        // Rellenamos el Map en la UI leyendo el Map global 'categoriasMap'
+        if (typeof categoriasMap !== 'undefined') {
+            const mapContainer = document.getElementById("map-container");
+            categoriasMap.forEach((valor, clave) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td class="map-key">${clave}</td>
+                    <td>${valor}</td>
+                `;
+                mapContainer.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
